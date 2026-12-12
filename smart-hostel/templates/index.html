@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Every room, fee and request on one board.</h1>
+    <p>Smart Hostel gives students a place to see their room, pay attention to dues and report problems, and gives wardens a single view of who is where.</p>
+    <div class="cta">
+      <a class="btn lg" href="{{ url_for('register') }}">Create student account</a>
+      <a class="btn lg ghost" href="{{ url_for('login') }}">Sign in</a>
+    </div>
+    <dl class="hero-stats">
+      <div><dt>{{ stats.beds_free }}</dt><dd>beds free right now</dd></div>
+      <div><dt>{{ stats.rooms }}</dt><dd>rooms across {{ rooms|map(attribute='block')|unique|list|length }} blocks</dd></div>
+      <div><dt>{{ stats.students }}</dt><dd>residents</dd></div>
+    </dl>
+  </div>
+  <div class="board" id="board" aria-label="Live room availability">
+    <div class="board-head"><strong>Room board</strong>
+      <span class="legend"><i class="pip free"></i>free <i class="pip taken"></i>taken <i class="pip off"></i>closed</span></div>
+    {% set ns = namespace(block='') %}
+    {% for r in rooms %}
+      {% if r.block != ns.block %}{% if not loop.first %}</div>{% endif %}
+        <h3 class="block-name">Block {{ r.block }}</h3><div class="plates">{% set ns.block = r.block %}
+      {% endif %}
+      <div class="plate {{ 'closed' if r.status != 'Active' else ('full' if r.occupied >= r.capacity else '') }}"
+           title="Room {{ r.room_no }} · {{ r.room_type }} · {{ r.monthly_rent|money }}/month">
+        <span class="no">{{ r.room_no }}</span>
+        <span class="pips">
+          {% for i in range(r.capacity) %}<i class="pip {{ 'off' if r.status != 'Active' else ('taken' if i < r.occupied else 'free') }}"></i>{% endfor %}
+        </span>
+      </div>
+      {% if loop.last %}</div>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="features">
+  <article><h2>For students</h2>
+    <p>Register once, then see your room and roommates, check what you owe, and follow every complaint from "Pending" to "Resolved".</p></article>
+  <article><h2>For wardens</h2>
+    <p>Manage students, allocate beds without double-booking, record fee payments, check visitors in and out, and publish notices.</p></article>
+  <article><h2>Built to be safe</h2>
+    <p>Hashed passwords, CSRF protection, login throttling and server-side validation on every form.</p></article>
+</section>
+
+<section class="notices" id="notices">
+  <h2>Latest notices</h2>
+  {% for n in notices %}
+  <article class="notice p-{{ n.priority|lower }}">
+    <header><h3>{{ n.title }}</h3><span class="badge b-{{ n.priority|lower }}">{{ n.priority }}</span></header>
+    <p>{{ n.body }}</p><small>{{ n.created_at|dt }}</small>
+  </article>
+  {% else %}<p class="muted">No announcements yet.</p>{% endfor %}
+</section>
+{% endblock %}

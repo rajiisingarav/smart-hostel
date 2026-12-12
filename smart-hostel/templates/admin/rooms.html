@@ -1,0 +1,46 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, field, select, badge, delete_btn, empty %}
+{% block title %}Rooms{% endblock %}
+{% block heading %}Rooms &amp; availability{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>{{ 'Edit room ' ~ edit.room_no if edit else 'Add a room' }}</h2>
+  <form method="post" novalidate data-validate action="{{ url_for('admin_room_edit', rid=edit.id) if edit else url_for('admin_rooms') }}">
+    {{ csrf() }}
+    <div class="grid4">
+      {{ field('room_no','Room number', edit.room_no if edit else request.form.room_no, attrs='pattern="[A-Za-z0-9\\-]{1,10}" maxlength="10"') }}
+      {{ field('block','Block', edit.block if edit else request.form.block, attrs='maxlength="20"') }}
+      {{ field('floor','Floor', edit.floor if edit else (request.form.floor or 0), type='number', attrs='min="0" max="30"') }}
+      {{ select('room_type','Type', ROOM_TYPES, edit.room_type if edit else (request.form.room_type or 'Standard')) }}
+      {{ field('capacity','Beds', edit.capacity if edit else request.form.capacity, type='number', attrs='min="1" max="8"') }}
+      {{ field('monthly_rent','Monthly rent (₹)', edit.monthly_rent|int if edit else request.form.monthly_rent, type='number', attrs='min="0" step="1"') }}
+      {{ select('status','Status', ['Active','Maintenance'], edit.status if edit else (request.form.status or 'Active')) }}
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">{{ 'Save room' if edit else 'Add room' }}</button>
+      {% if edit %}<a class="btn ghost" href="{{ url_for('admin_rooms') }}">Cancel</a>{% endif %}</div>
+  </form>
+</section>
+
+<div class="card table-wrap">
+  {% if rooms %}
+  <table>
+    <thead><tr><th>Room</th><th>Block / floor</th><th>Type</th><th>Occupancy</th><th>Availability</th><th>Rent</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rooms %}
+      {% set free = r.capacity - r.occupied %}
+      <tr>
+        <td data-l="Room"><strong>{{ r.room_no }}</strong></td>
+        <td data-l="Block">Block {{ r.block }}<small>Floor {{ r.floor }}</small></td>
+        <td data-l="Type">{{ r.room_type }}</td>
+        <td data-l="Occupancy">{{ r.occupied }} / {{ r.capacity }}</td>
+        <td data-l="Availability">{% if r.status != 'Active' %}{{ badge('Maintenance') }}{% elif free <= 0 %}{{ badge('Full') }}{% else %}{{ badge('Available') }} <small>{{ free }} bed{{ 's' if free != 1 }} free</small>{% endif %}</td>
+        <td data-l="Rent">{{ r.monthly_rent|money }}</td>
+        <td class="acts"><a class="btn sm ghost" href="{{ url_for('admin_room_edit', rid=r.id) }}">Edit</a>
+          {{ delete_btn(url_for('admin_room_delete', rid=r.id), 'room ' ~ r.room_no) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ empty('No rooms yet. Add your first room above.') }}{% endif %}
+</div>
+{% endblock %}

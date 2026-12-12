@@ -1,0 +1,32 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import delete_btn, empty %}
+{% block title %}Students{% endblock %}
+{% block heading %}Students{% endblock %}
+{% block actions %}<a class="btn" href="{{ url_for('admin_student_add') }}">Add student</a>{% endblock %}
+{% block content %}
+<form class="searchbar" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name, ID, email or course" aria-label="Search students">
+  <button class="btn ghost" type="submit">Search</button>
+  {% if q %}<a href="{{ url_for('admin_students') }}">Clear</a>{% endif %}
+</form>
+<div class="card table-wrap">
+  {% if students %}
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Contact</th><th>Room</th><th></th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      <tr>
+        <td data-l="ID">{{ s.student_id }}</td>
+        <td data-l="Name"><strong>{{ s.full_name }}</strong><small>{{ s.email }}</small></td>
+        <td data-l="Course">{{ s.course }}<small>Year {{ s.year }}</small></td>
+        <td data-l="Contact">{{ s.phone }}<small>Guardian: {{ s.guardian_name or '—' }}</small></td>
+        <td data-l="Room">{% if s.room_no %}{{ s.room_no }}<small>Block {{ s.block }}</small>{% else %}<span class="muted">Not allocated</span>{% endif %}</td>
+        <td class="acts"><a class="btn sm ghost" href="{{ url_for('admin_student_edit', sid=s.id) }}">Edit</a>
+          {{ delete_btn(url_for('admin_student_delete', sid=s.id), s.full_name ~ ' and all their fee, complaint and visitor records') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ empty('No students match your search.' if q else 'No students yet.') }}{% endif %}
+</div>
+{% endblock %}

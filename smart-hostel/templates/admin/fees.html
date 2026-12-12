@@ -1,0 +1,55 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, field, select, badge, delete_btn, empty %}
+{% block title %}Fees{% endblock %}
+{% block heading %}Hostel fees{% endblock %}
+{% block content %}
+<div class="stats small">
+  <div class="stat good"><b>{{ totals.paid|money }}</b><span>Collected</span></div>
+  <div class="stat"><b>{{ totals.due|money }}</b><span>Outstanding</span></div>
+</div>
+<section class="card">
+  <h2>Add a fee record</h2>
+  <form method="post" novalidate data-validate>
+    {{ csrf() }}
+    <div class="grid4">
+      <label class="field"><span class="lbl">Student</span>
+        <select name="student_id" required><option value="" selected disabled>Choose…</option>
+          <option value="all">All students with a room</option>
+          {% for s in students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.student_id }})</option>{% endfor %}
+        </select></label>
+      {{ field('description','Description', attrs='minlength="3" maxlength="100" placeholder="Hostel fee - March"') }}
+      {{ field('amount','Amount (₹)', type='number', attrs='min="1" step="1"') }}
+      {{ field('due_date','Due date', type='date') }}
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">Add fee</button></div>
+  </form>
+</section>
+<div class="tabs">
+  {% for label, val in [('All',''),('Pending','Pending'),('Overdue','Overdue'),('Paid','Paid')] %}
+    <a href="{{ url_for('admin_fees', status=val) if val else url_for('admin_fees') }}" class="{{ 'on' if flt == val }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<div class="card table-wrap">
+  {% if fees %}
+  <table>
+    <thead><tr><th>Student</th><th>Description</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for f in fees %}
+      <tr><td data-l="Student">{{ f.full_name }}<small>{{ f.roll }}</small></td>
+        <td data-l="Description">{{ f.description }}</td>
+        <td data-l="Amount">{{ f.amount|money }}</td>
+        <td data-l="Due">{{ f.due_date|dt }}</td>
+        <td data-l="Status">{{ badge(f.status) }}{% if f.paid_on %}<small>{{ f.paid_on|dt }} · {{ f.payment_method }}</small>{% endif %}</td>
+        <td class="acts">
+          {% if not f.paid_on %}
+          <form method="post" action="{{ url_for('admin_fee_pay', fid=f.id) }}" class="inline pay">{{ csrf() }}
+            <select name="payment_method" aria-label="Payment method">{% for m in PAY_METHODS %}<option>{{ m }}</option>{% endfor %}</select>
+            <button class="btn sm" type="submit">Mark paid</button></form>
+          {% endif %}
+          {{ delete_btn(url_for('admin_fee_delete', fid=f.id), 'this fee record') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ empty('No fee records found.') }}{% endif %}
+</div>
+{% endblock %}

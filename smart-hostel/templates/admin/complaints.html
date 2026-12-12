@@ -1,0 +1,26 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, badge, empty %}
+{% block title %}Complaints{% endblock %}
+{% block heading %}Complaints{% endblock %}
+{% block content %}
+<div class="tabs">
+  <a href="{{ url_for('admin_complaints') }}" class="{{ 'on' if not flt }}">All</a>
+  {% for s in STATUSES %}<a href="{{ url_for('admin_complaints', status=s) }}" class="{{ 'on' if flt == s }}">{{ s }}</a>{% endfor %}
+</div>
+{% for c in complaints %}
+<article class="card complaint">
+  <header><div><h3>#{{ c.id }} · {{ c.subject }}</h3>
+    <small>{{ c.full_name }} ({{ c.roll }}){% if c.room_no %} · Room {{ c.room_no }}{% endif %} · {{ c.category }} · {{ c.created_at|dt }}</small></div>
+    {{ badge(c.status) }}</header>
+  <p>{{ c.description }}</p>
+  <form method="post" action="{{ url_for('admin_complaint_update', cid=c.id, status=flt) }}" class="respond">
+    {{ csrf() }}
+    <label class="field"><span class="lbl">Status</span>
+      <select name="status">{% for s in STATUSES %}<option {{ 'selected' if s == c.status }}>{{ s }}</option>{% endfor %}</select></label>
+    <label class="field grow"><span class="lbl">Response to student</span>
+      <input name="admin_response" maxlength="1000" value="{{ c.admin_response or '' }}" placeholder="Explain what is being done"></label>
+    <button class="btn" type="submit">Update</button>
+  </form>
+</article>
+{% else %}<div class="card">{{ empty('No complaints in this view.') }}</div>{% endfor %}
+{% endblock %}

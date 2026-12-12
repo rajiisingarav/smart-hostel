@@ -1,0 +1,35 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(name, label, value='', type='text', required=True, attrs='', hint='', cls='') %}
+<label class="field {{ cls }}">
+  <span class="lbl">{{ label }}{% if not required %} <em>optional</em>{% endif %}</span>
+  <input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
+         {% if required %}required{% endif %} {{ attrs|safe }}>
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro select(name, label, options, value='', required=True, placeholder='Choose…', cls='') %}
+<label class="field {{ cls }}">
+  <span class="lbl">{{ label }}</span>
+  <select name="{{ name }}" {% if required %}required{% endif %}>
+    <option value="" {% if not value %}selected{% endif %} disabled>{{ placeholder }}</option>
+    {% for o in options %}
+      {% set v = o[0] if o is not string else o %}{% set t = o[1] if o is not string else o %}
+      <option value="{{ v }}" {% if value|string == v|string %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro badge(text) %}<span class="badge b-{{ text|lower|replace(' ', '-') }}">{{ text }}</span>{% endmacro %}
+
+{% macro empty(msg, action='') %}
+<div class="empty"><p>{{ msg }}</p>{{ action|safe }}</div>
+{% endmacro %}
+
+{% macro delete_btn(url, what, label='Delete') %}
+<form method="post" action="{{ url }}" class="inline" data-confirm="{{ label }} {{ what }}?{{ ' This cannot be undone.' if label == 'Delete' }}">
+  {{ csrf() }}<button class="btn sm danger-ghost" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}

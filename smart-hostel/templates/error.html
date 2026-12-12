@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ e.code }}{% endblock %}
+{% block content %}
+<section class="narrow center pad">
+  <p class="big-code">{{ e.code }}</p>
+  <h1>{% if e.code == 404 %}We can't find that page{% elif e.code == 401 %}Please sign in again{% else %}Something went wrong{% endif %}</h1>
+  <p class="muted">{{ e.description }}</p>
+  <p><a class="btn" href="{{ url_for('index') }}">Back to home</a></p>
+</section>
+{% endblock %}

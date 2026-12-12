@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth wide">
+  <form method="post" class="card auth-card" novalidate data-validate>
+    {{ csrf() }}
+    <h1>Create your student account</h1>
+    <p class="muted">The warden will allocate your room after you register.</p>
+    <div class="grid2">
+      {{ field('full_name','Full name', f.full_name, attrs='minlength="3" maxlength="100" autocomplete="name"') }}
+      {{ field('student_id','Student ID', f.student_id, attrs='pattern="[A-Za-z0-9\\-/]{3,20}" title="3-20 letters, numbers, - or /"') }}
+      {{ field('email','Email', f.email, type='email', attrs='autocomplete="email"') }}
+      {{ field('phone','Phone', f.phone, type='tel', attrs='pattern="\\+?\\d{10,13}" title="10-13 digits" autocomplete="tel"') }}
+      {{ field('course','Course', f.course, attrs='maxlength="60"') }}
+      {{ field('year','Year of study', f.year, type='number', attrs='min="1" max="6"') }}
+      {{ field('guardian_name','Guardian name', f.guardian_name, required=False) }}
+      {{ field('guardian_phone','Guardian phone', f.guardian_phone, type='tel', required=False, attrs='pattern="\\+?\\d{10,13}" title="10-13 digits"') }}
+      {{ field('password','Password', type='password', attrs='minlength="8" autocomplete="new-password"', hint='8+ characters with letters and numbers') }}
+      {{ field('confirm_password','Confirm password', type='password', attrs='minlength="8" autocomplete="new-password"') }}
+    </div>
+    <button class="btn block" type="submit">Create account</button>
+    <p class="alt">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </form>
+</section>
+{% endblock %}

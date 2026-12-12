@@ -1,0 +1,21 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, field %}
+{% block title %}Profile{% endblock %}
+{% block heading %}My profile{% endblock %}
+{% block content %}
+<form method="post" class="card form" novalidate data-validate>
+  {{ csrf() }}
+  <p class="muted">{{ s.full_name }} · {{ s.student_id }} · {{ s.email }} · {{ s.course }}, year {{ s.year }}</p>
+  <div class="grid2">
+    {{ field('phone','Phone', s.phone, type='tel', attrs='pattern="\\+?\\d{10,13}" title="10-13 digits"') }}
+    {{ field('guardian_name','Guardian name', s.guardian_name, required=False) }}
+    {{ field('guardian_phone','Guardian phone', s.guardian_phone, type='tel', required=False, attrs='pattern="\\+?\\d{10,13}" title="10-13 digits"') }}
+  </div>
+  <h2>Change password</h2>
+  <div class="grid2">
+    {{ field('current_password','Current password', type='password', required=False, attrs='autocomplete="current-password"') }}
+    {{ field('new_password','New password', type='password', required=False, attrs='minlength="8" autocomplete="new-password"') }}
+  </div>
+  <div class="form-actions"><button class="btn" type="submit">Save profile</button></div>
+</form>
+{% endblock %}

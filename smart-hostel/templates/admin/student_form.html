@@ -1,0 +1,26 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, field %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} student{% endblock %}
+{% block heading %}{{ 'Edit student' if editing else 'Add student' }}{% endblock %}
+{% block content %}
+<form method="post" class="card form" novalidate data-validate>
+  {{ csrf() }}
+  <div class="grid2">
+    {{ field('full_name','Full name', f.full_name, attrs='minlength="3" maxlength="100"') }}
+    {{ field('student_id','Student ID', f.student_id, attrs='pattern="[A-Za-z0-9\\-/]{3,20}" title="3-20 letters, numbers, - or /"') }}
+    {{ field('email','Email', f.email, type='email') }}
+    {{ field('phone','Phone', f.phone, type='tel', attrs='pattern="\\+?\\d{10,13}" title="10-13 digits"') }}
+    {{ field('course','Course', f.course, attrs='maxlength="60"') }}
+    {{ field('year','Year of study', f.year, type='number', attrs='min="1" max="6"') }}
+    {{ field('guardian_name','Guardian name', f.guardian_name, required=False) }}
+    {{ field('guardian_phone','Guardian phone', f.guardian_phone, type='tel', required=False, attrs='pattern="\\+?\\d{10,13}" title="10-13 digits"') }}
+    {% if editing %}
+      {{ field('password','New password', type='password', required=False, attrs='minlength="8" autocomplete="new-password"', hint='Leave blank to keep the current password') }}
+    {% else %}
+      {{ field('password','Initial password', type='password', attrs='minlength="8" autocomplete="new-password"', hint='8+ characters with letters and numbers') }}
+    {% endif %}
+  </div>
+  <div class="form-actions"><button class="btn" type="submit">{{ 'Save changes' if editing else 'Add student' }}</button>
+    <a class="btn ghost" href="{{ url_for('admin_students') }}">Cancel</a></div>
+</form>
+{% endblock %}

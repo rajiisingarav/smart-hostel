@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field %}
+{% block title %}Warden login{% endblock %}
+{% block content %}
+<section class="auth">
+  <form method="post" class="card auth-card" novalidate data-validate>
+    {{ csrf() }}
+    <h1>Warden login</h1>
+    <p class="muted">Administrators only.</p>
+    {{ field('username','Username', attrs='autocomplete="username" autofocus maxlength="50"') }}
+    {{ field('password','Password', type='password', attrs='autocomplete="current-password"') }}
+    <button class="btn block" type="submit">Sign in</button>
+    <p class="alt"><a href="{{ url_for('login') }}">Student sign in</a></p>
+    <p class="hint-box">Demo: <code>admin</code> / <code>Admin@123</code></p>
+  </form>
+</section>
+{% endblock %}

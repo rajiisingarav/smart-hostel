@@ -1,0 +1,12 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import badge, empty %}
+{% block title %}Announcements{% endblock %}
+{% block heading %}Announcements{% endblock %}
+{% block content %}
+{% for n in notices %}
+<article class="card notice p-{{ n.priority|lower }}">
+  <header><h3>{{ n.title }}</h3>{{ badge(n.priority) }}</header>
+  <p>{{ n.body }}</p><small>{{ n.created_at|dt }}</small>
+</article>
+{% else %}<div class="card">{{ empty('No announcements right now.') }}</div>{% endfor %}
+{% endblock %}

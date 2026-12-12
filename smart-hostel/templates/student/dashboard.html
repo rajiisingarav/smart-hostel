@@ -1,0 +1,38 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}My dashboard{% endblock %}
+{% block heading %}Hello, {{ s.full_name.split()[0] }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ url_for('student_complaints') }}">Report a problem</a>{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ s.room_no or '—' }}</b><span>{% if s.room_no %}Block {{ s.block }} · {{ s.room_type }}{% else %}Room not allocated yet{% endif %}</span></div>
+  <div class="stat {{ 'warn' if due }}"><b>{{ due|money }}</b><span>Fees due</span></div>
+  <div class="stat"><b>{{ complaints|length }}</b><span>Recent complaints</span></div>
+</div>
+<div class="cols">
+  <section class="card">
+    <h2>My room</h2>
+    {% if s.room_no %}
+      <p>Room <strong>{{ s.room_no }}</strong>, Block {{ s.block }}, floor {{ s.floor }} · {{ s.monthly_rent|money }}/month · since {{ s.allocated_on|dt }}</p>
+      <h3>Roommates</h3>
+      <ul class="list">{% for r in roommates %}<li><div><strong>{{ r.full_name }}</strong><small>{{ r.course }}</small></div></li>
+        {% else %}<li class="muted">No roommates currently.</li>{% endfor %}</ul>
+    {% else %}<p class="muted">The warden hasn't allocated you a room yet. Check back soon.</p>{% endif %}
+  </section>
+  <section class="card">
+    <header class="card-head"><h2>Recent fees</h2><a href="{{ url_for('student_fees') }}">All fees</a></header>
+    <ul class="list">{% for f in fees %}<li><div><strong>{{ f.description }}</strong><small>{{ f.amount|money }} · due {{ f.due_date|dt }}</small></div>{{ badge(f.status) }}</li>
+      {% else %}<li class="muted">No fee records yet.</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <header class="card-head"><h2>My complaints</h2><a href="{{ url_for('student_complaints') }}">Track all</a></header>
+    <ul class="list">{% for c in complaints %}<li><div><strong>{{ c.subject }}</strong><small>{{ c.created_at|dt }}</small></div>{{ badge(c.status) }}</li>
+      {% else %}<li class="muted">You haven't filed any complaints.</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <header class="card-head"><h2>Announcements</h2><a href="{{ url_for('student_announcements') }}">View all</a></header>
+    <ul class="list">{% for n in notices %}<li><div><strong>{{ n.title }}</strong><small>{{ n.body[:90] }}{{ '…' if n.body|length > 90 }}</small></div>{{ badge(n.priority) }}</li>
+      {% else %}<li class="muted">No announcements.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

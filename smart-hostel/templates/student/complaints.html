@@ -1,0 +1,35 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, field, select, badge, empty %}
+{% block title %}Complaints{% endblock %}
+{% block heading %}Complaints{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Submit a complaint</h2>
+  <form method="post" novalidate data-validate>
+    {{ csrf() }}
+    <div class="grid2">
+      {{ select('category','Category', CATEGORIES, f.category) }}
+      {{ field('subject','Subject', f.subject, attrs='minlength="5" maxlength="120" placeholder="e.g. Tap leaking in bathroom"') }}
+    </div>
+    <label class="field"><span class="lbl">Describe the problem</span>
+      <textarea name="description" rows="4" required minlength="15" maxlength="2000" placeholder="Where is it, since when, and what have you tried?">{{ f.description }}</textarea></label>
+    <div class="form-actions"><button class="btn" type="submit">Submit complaint</button></div>
+  </form>
+</section>
+<h2 class="sect">Track your complaints</h2>
+{% for c in complaints %}
+<article class="card complaint">
+  <header><div><h3>#{{ c.id }} · {{ c.subject }}</h3><small>{{ c.category }} · filed {{ c.created_at|dt }}</small></div>{{ badge(c.status) }}</header>
+  <ol class="track">
+    {% set order = ['Pending','In Progress','Resolved'] %}
+    {% for step in order %}
+      {% set idx = order.index(c.status) if c.status in order else -1 %}
+      <li class="{{ 'done' if loop.index0 <= idx else '' }}{{ ' now' if loop.index0 == idx else '' }}">{{ step }}</li>
+    {% endfor %}
+    {% if c.status == 'Rejected' %}<li class="rejected now">Rejected</li>{% endif %}
+  </ol>
+  <p>{{ c.description }}</p>
+  {% if c.admin_response %}<p class="reply"><strong>Warden response:</strong> {{ c.admin_response }}<small>Updated {{ c.updated_at|dt }}</small></p>{% endif %}
+</article>
+{% else %}<div class="card">{{ empty('You haven\'t submitted any complaints.') }}</div>{% endfor %}
+{% endblock %}

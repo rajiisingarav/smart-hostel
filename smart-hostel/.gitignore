@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+instance/*.db
+instance/secret_key
+.venv/
+venv/
+.env
+.pytest_cache/

@@ -1,0 +1,43 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, empty, delete_btn %}
+{% block title %}Room allocation{% endblock %}
+{% block heading %}Room allocation{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Allocate or move a student</h2>
+  <form method="post" novalidate data-validate>
+    {{ csrf() }}
+    <div class="grid2">
+      <label class="field"><span class="lbl">Student</span>
+        <select name="student_id" required>
+          <option value="" selected disabled>Choose a student…</option>
+          {% for s in students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.student_id }}){{ ' – in ' ~ s.room_no if s.room_no else ' – no room' }}</option>{% endfor %}
+        </select></label>
+      <label class="field"><span class="lbl">Room</span>
+        <select name="room_id" required>
+          <option value="" selected disabled>Choose a room…</option>
+          {% for r in rooms %}{% set free = r.capacity - r.occupied %}
+            <option value="{{ r.id }}" {{ 'disabled' if free <= 0 }}>{{ r.room_no }} · Block {{ r.block }} · {{ r.room_type }} · {{ free if free > 0 else 0 }} free</option>
+          {% endfor %}
+        </select></label>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">Allocate room</button></div>
+  </form>
+</section>
+<div class="card table-wrap">
+  <h2>Current allocations</h2>
+  {% if allocated %}
+  <table>
+    <thead><tr><th>Room</th><th>Student</th><th>Since</th><th></th></tr></thead>
+    <tbody>
+    {% for a in allocated %}
+      <tr><td data-l="Room"><strong>{{ a.room_no }}</strong><small>Block {{ a.block }}</small></td>
+          <td data-l="Student">{{ a.full_name }}<small>{{ a.student_id }}</small></td>
+          <td data-l="Since">{{ a.allocated_on|dt }}</td>
+          <td class="acts">{{ delete_btn(url_for('admin_vacate', sid=a.id), 'room ' ~ a.room_no ~ ' for ' ~ a.full_name, 'Vacate') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ empty('No students have been allocated rooms yet.') }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Admin dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin_students') }}"><b>{{ stats.students }}</b><span>Students</span></a>
+  <a class="stat" href="{{ url_for('admin_rooms') }}"><b>{{ stats.occupied }}<small>/{{ stats.capacity }}</small></b><span>Beds occupied</span></a>
+  <a class="stat" href="{{ url_for('admin_allocations') }}"><b>{{ stats.free }}</b><span>Beds free</span></a>
+  <a class="stat {{ 'warn' if stats.unallocated }}" href="{{ url_for('admin_allocations') }}"><b>{{ stats.unallocated }}</b><span>Students without a room</span></a>
+  <a class="stat {{ 'warn' if stats.pending_complaints }}" href="{{ url_for('admin_complaints') }}"><b>{{ stats.pending_complaints }}</b><span>Open complaints</span></a>
+  <a class="stat" href="{{ url_for('admin_fees', status='Pending') }}"><b>{{ stats.fees_due|money }}</b><span>Fees outstanding</span></a>
+  <a class="stat good" href="{{ url_for('admin_fees', status='Paid') }}"><b>{{ stats.fees_collected|money }}</b><span>Fees collected</span></a>
+  <a class="stat" href="{{ url_for('admin_visitors', inside=1) }}"><b>{{ stats.visitors_inside }}</b><span>Visitors inside</span></a>
+</div>
+
+<div class="cols">
+  <section class="card">
+    <h2>Occupancy by block</h2>
+    {% for name, b in blocks.items() %}
+      {% set pct = (b.occ / b.cap * 100)|round|int if b.cap else 0 %}
+      <div class="bar-row"><span>Block {{ name }}</span>
+        <div class="bar" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{ pct }}%"></i></div>
+        <span class="num">{{ b.occ }}/{{ b.cap }}</span></div>
+    {% else %}<p class="muted">Add rooms to see occupancy.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <header class="card-head"><h2>Recent complaints</h2><a href="{{ url_for('admin_complaints') }}">View all</a></header>
+    <ul class="list">
+      {% for c in complaints %}
+      <li><div><strong>{{ c.subject }}</strong><small>{{ c.full_name }} · {{ c.created_at|dt }}</small></div>{{ badge(c.status) }}</li>
+      {% else %}<li class="muted">No complaints yet.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <header class="card-head"><h2>Announcements</h2><a href="{{ url_for('admin_announcements') }}">Manage</a></header>
+    <ul class="list">
+      {% for n in notices %}
+      <li><div><strong>{{ n.title }}</strong><small>{{ n.created_at|dt }}</small></div>{{ badge(n.priority) }}</li>
+      {% else %}<li class="muted">Nothing published.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, field, select, badge, empty %}
+{% block title %}Visitors{% endblock %}
+{% block heading %}Visitor log{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Check in a visitor</h2>
+  <form method="post" novalidate data-validate>
+    {{ csrf() }}
+    <div class="grid3">
+      <label class="field"><span class="lbl">Visiting student</span>
+        <select name="student_id" required><option value="" selected disabled>Choose…</option>
+          {% for s in students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.student_id }})</option>{% endfor %}
+        </select></label>
+      {{ field('visitor_name','Visitor name', attrs='minlength="2" maxlength="80"') }}
+      {{ field('visitor_phone','Visitor phone', type='tel', attrs='pattern="\\+?\\d{10,13}" title="10-13 digits"') }}
+      {{ select('relation','Relation', RELATIONS) }}
+      {{ field('purpose','Purpose of visit', attrs='minlength="3" maxlength="200"', cls='span2') }}
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">Check in</button></div>
+  </form>
+</section>
+<div class="tabs">
+  <a href="{{ url_for('admin_visitors') }}" class="{{ 'on' if not inside_only }}">All entries</a>
+  <a href="{{ url_for('admin_visitors', inside=1) }}" class="{{ 'on' if inside_only }}">Currently inside</a>
+</div>
+<div class="card table-wrap">
+  {% if visitors %}
+  <table>
+    <thead><tr><th>Visitor</th><th>Visiting</th><th>Purpose</th><th>In</th><th>Out</th><th></th></tr></thead>
+    <tbody>
+    {% for v in visitors %}
+      <tr><td data-l="Visitor"><strong>{{ v.visitor_name }}</strong><small>{{ v.relation }} · {{ v.visitor_phone }}</small></td>
+        <td data-l="Visiting">{{ v.full_name }}<small>{{ v.roll }}</small></td>
+        <td data-l="Purpose">{{ v.purpose }}</td>
+        <td data-l="In">{{ v.time_in|dt }}</td>
+        <td data-l="Out">{% if v.time_out %}{{ v.time_out|dt }}{% else %}{{ badge('Inside') }}{% endif %}</td>
+        <td class="acts">{% if not v.time_out %}<form method="post" action="{{ url_for('admin_visitor_checkout', vid=v.id) }}" class="inline">{{ csrf() }}<button class="btn sm" type="submit">Check out</button></form>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}{{ empty('No visitor entries to show.') }}{% endif %}
+</div>
+{% endblock %}

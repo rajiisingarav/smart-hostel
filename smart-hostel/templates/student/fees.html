@@ -1,0 +1,22 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import badge, empty %}
+{% block title %}My fees{% endblock %}
+{% block heading %}My fees{% endblock %}
+{% block content %}
+<div class="stats small">
+  <div class="stat good"><b>{{ paid|money }}</b><span>Paid</span></div>
+  <div class="stat {{ 'warn' if due }}"><b>{{ due|money }}</b><span>Outstanding</span></div>
+</div>
+<div class="card table-wrap">
+  {% if fees %}
+  <table>
+    <thead><tr><th>Description</th><th>Amount</th><th>Due</th><th>Status</th><th>Paid on</th></tr></thead>
+    <tbody>{% for f in fees %}
+      <tr><td data-l="Description">{{ f.description }}</td><td data-l="Amount">{{ f.amount|money }}</td><td data-l="Due">{{ f.due_date|dt }}</td>
+        <td data-l="Status">{{ badge(f.status) }}</td><td data-l="Paid on">{% if f.paid_on %}{{ f.paid_on|dt }} · {{ f.payment_method }}{% else %}—{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}{{ empty('No fee records yet.') }}{% endif %}
+</div>
+<p class="muted">Pay at the hostel office; the warden will record your payment here.</p>
+{% endblock %}

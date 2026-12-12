@@ -1,0 +1,25 @@
+{% extends "layout_app.html" %}
+{% from "_macros.html" import csrf, field, select, badge, delete_btn, empty %}
+{% block title %}Announcements{% endblock %}
+{% block heading %}Announcements{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Publish an announcement</h2>
+  <form method="post" novalidate data-validate>
+    {{ csrf() }}
+    <div class="grid2">
+      {{ field('title','Title', attrs='minlength="3" maxlength="120"') }}
+      {{ select('priority','Priority', PRIORITIES, 'Normal') }}
+    </div>
+    <label class="field"><span class="lbl">Message</span><textarea name="body" rows="4" required minlength="5" maxlength="2000"></textarea></label>
+    <div class="form-actions"><button class="btn" type="submit">Publish</button></div>
+  </form>
+</section>
+{% for n in notices %}
+<article class="card notice p-{{ n.priority|lower }}">
+  <header><h3>{{ n.title }}</h3><span>{{ badge(n.priority) }}</span></header>
+  <p>{{ n.body }}</p>
+  <footer><small>{{ n.created_at|dt }}</small>{{ delete_btn(url_for('admin_announcement_delete', aid=n.id), 'this announcement') }}</footer>
+</article>
+{% else %}<div class="card">{{ empty('No announcements yet.') }}</div>{% endfor %}
+{% endblock %}

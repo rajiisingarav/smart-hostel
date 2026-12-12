@@ -1,0 +1,50 @@
+{% from "_macros.html" import csrf %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Smart Hostel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app">
+  {% set ep = request.endpoint or '' %}
+  {% if session.role == 'admin' %}
+    {% set nav = [('admin_dashboard','Dashboard','admin_dashboard'),('admin_students','Students','admin_student'),('admin_rooms','Rooms','admin_room'),
+                  ('admin_allocations','Allocation','admin_alloc'),('admin_fees','Fees','admin_fee'),('admin_complaints','Complaints','admin_complaint'),
+                  ('admin_visitors','Visitors','admin_visitor'),('admin_announcements','Announcements','admin_announcement')] %}
+  {% else %}
+    {% set nav = [('student_dashboard','Dashboard','student_dashboard'),('student_complaints','Complaints','student_complaints'),
+                  ('student_fees','Fees','student_fees'),('student_announcements','Notices','student_announcements'),('student_profile','Profile','student_profile')] %}
+  {% endif %}
+  <div class="shell">
+    <aside class="side" id="side">
+      <a class="brand" href="{{ url_for('index') }}"><span class="mark">SH</span> Smart Hostel</a>
+      <nav>
+        {% for e, label, prefix in nav %}
+          <a href="{{ url_for(e) }}" class="{{ 'on' if ep.startswith(prefix) else '' }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="whoami">
+        <div class="av">{{ session.name[:1] }}</div>
+        <div><strong>{{ session.name }}</strong><small>{{ 'Warden' if session.role == 'admin' else 'Student' }}</small></div>
+        <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="btn sm ghost" type="submit">Log out</button></form>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn side-toggle" aria-label="Open menu">☰</button>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <div class="top-actions">{% block actions %}{% endblock %}</div>
+      </header>
+      {% include "_flash.html" %}
+      <main class="content">{% block content %}{% endblock %}</main>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
